@@ -1,0 +1,91 @@
+1. Phân tích Input / Output
+Input
+
+API nhận student_id từ URL.
+
+DELETE /students/{student_id}
+
+Ví dụ:
+
+DELETE /students/1
+Output thành công
+{
+    "message": "Xóa học viên thành công",
+    "data": {
+        "id": 1,
+        "full_name": "Nguyen Van A",
+        "email": "vana@gmail.com"
+    }
+}
+
+Status Code: 200 OK
+
+Output thất bại
+{
+    "detail": "Học viên không tồn tại trong hệ thống"
+}
+
+Status Code: 404 Not Found
+
+2. Đề xuất các giải pháp
+Giải pháp 1: Kiểm tra tồn tại rồi mới xóa (Khuyến nghị)
+
+Các bước:
+
+Tìm học viên theo student_id.
+Nếu không tồn tại → trả về lỗi 404.
+Nếu tồn tại:
+Lưu thông tin học viên.
+Gọi db.delete(student).
+Gọi db.commit().
+Trả về thông tin học viên vừa xóa.
+
+Ưu điểm:
+
+Đúng quy trình của SQLAlchemy ORM.
+Kiểm soát lỗi tốt.
+Có thể trả về dữ liệu học viên đã xóa.
+Dễ bảo trì.
+
+Nhược điểm:
+
+Cần thêm một bước truy vấn trước khi xóa.
+Giải pháp 2: Xóa trực tiếp theo ID
+
+Ví dụ:
+
+db.query(Student).filter(Student.id == student_id).delete()
+db.commit()
+
+Ưu điểm:
+
+Ít code.
+Thực hiện nhanh.
+
+Nhược điểm:
+
+Không lấy được thông tin học viên trước khi xóa.
+Không biết học viên có tồn tại hay không nếu không kiểm tra số dòng bị ảnh hưởng.
+Không phù hợp với yêu cầu đề bài.
++--------------------------------------+--------------------------------------------+--------------------------------------------------+
+| Tiêu chí                             | Giải pháp 1                               | Giải pháp 2                                     |
++--------------------------------------+--------------------------------------------+--------------------------------------------------+
+| Độ dễ hiểu                           | Cao                                        | Trung bình                                      |
+| Số lượng code cần viết               | Nhiều hơn                                  | Ít hơn                                          |
+| Khả năng kiểm soát lỗi               | Rất tốt                                    | Hạn chế                                         |
+| Có kiểm tra học viên tồn tại không?  | Có                                         | Không (nếu không kiểm tra thêm)                 |
+| Trả về thông tin học viên đã xóa     | Có                                         | Không                                           |
+| Mức độ phù hợp với SQLAlchemy ORM    | Rất phù hợp                                | Phù hợp nhưng ít dùng trong CRUD cơ bản         |
+| Khả năng tách logic vào Service      | Dễ dàng                                    | Có nhưng ít linh hoạt hơn                       |
+| Đáp ứng đầy đủ yêu cầu đề bài        | Hoàn toàn                                  | Chưa đầy đủ                                     |
++--------------------------------------+--------------------------------------------+--------------------------------------------------+
+2. Lựa chọn
+
+Chọn Giải pháp 1.
+
+Lý do
+Đúng quy trình xử lý CRUD trong SQLAlchemy ORM.
+Đảm bảo chỉ xóa khi học viên tồn tại.
+Trả về lỗi 404 rõ ràng nếu không tìm thấy.
+Có thể trả về thông tin học viên vừa xóa.
+Dễ mở rộng nếu sau này cần ghi log hoặc kiểm tra quyền trước khi xóa.
